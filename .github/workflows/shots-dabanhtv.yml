@@ -68,6 +68,7 @@ jobs:
             -scheme DaBanhShots \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -resultBundlePath shots.xcresult \
+            -parallel-testing-enabled NO \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM="" \

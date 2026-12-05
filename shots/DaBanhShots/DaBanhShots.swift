@@ -60,6 +60,19 @@ final class DaBanhShots: XCTestCase {
         return false
     }
 
+    private func fetchLog() -> String {
+        guard let url = URL(string: "http://127.0.0.1:18082/") else { return "bad url" }
+        var out = "no response"
+        let sem = DispatchSemaphore(value: 0)
+        URLSession.shared.dataTask(with: url) { data, resp, err in
+            if let data, let t = String(data: data, encoding: .utf8) { out = t }
+            else { out = "error: \(String(describing: err)) resp=\(String(describing: resp))" }
+            sem.signal()
+        }.resume()
+        _ = sem.wait(timeout: .now() + 15)
+        return out
+    }
+
     func testUnitedTour() {
         app.launchArguments += ["-dabanh-theme", "manchesterUnitedDesign"]
         app.launch()
@@ -67,39 +80,34 @@ final class DaBanhShots: XCTestCase {
         shot("home-rest")
         attachText("tree-home.txt", app.debugDescription)
 
+        // Playback study: open the FIRST live card (Trực tiếp rail).
         press(.down, wait: 1.2)
         shot("home-down1")
-        press(.right, wait: 1.2)
-        shot("home-right1")
-        press(.down, 2, wait: 1.2)
-        pause(2)
-        shot("home-deep")
-
-        // Open the focused fixture card (focus is on a card here).
+        press(.down, wait: 1.2)
+        shot("home-live-card")
         press(.select, wait: 6)
         shot("match-open")
-        attachText("tree-match.txt", app.debugDescription)
-        press(.down, wait: 1.5)
-        shot("match-down1")
-        press(.down, wait: 1.5)
-        shot("match-down2")
         press(.select, wait: 5)
-        shot("match-select")
-        attachText("tree-match-select.txt", app.debugDescription)
-        // Play the focused source row and watch (playback study).
+        shot("board")
         press(.select, wait: 15)
         shot("play-15s")
         pause(20)
         shot("play-35s")
         pause(25)
         shot("play-60s")
-        // One Menu at a time; re-activate if a press left the app.
         for _ in 0..<3 {
             press(.menu, wait: 3)
             if app.state != .runningForeground { app.activate(); pause(4) }
             if focusedLabel().contains("Trực tiếp") || focusedLabel().contains("Làm mới") { break }
         }
         shot("back-home")
+        // Pull the app's own diag log over its LAN log server.
+        if focus(containing: "Log") {
+            press(.select, wait: 4)
+            shot("log-screen")
+            attachText("app-diag-log.txt", fetchLog())
+            press(.menu, wait: 2)
+        }
 
         // Tabs
         if focus(containing: "Sắp diễn ra") {
