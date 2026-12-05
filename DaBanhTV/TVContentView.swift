@@ -2364,20 +2364,52 @@ private struct TVWallpaperView: View {
 /// themes untouched.
 private struct TVDesignTopFade: ViewModifier {
     let on: Bool
+    /// Rest margin above the first rail (keeps the drawn rest
+    /// layout clear of the fade).
     static let band: CGFloat = 20
+    /// The dissolve once the board has scrolled: tall enough to
+    /// swallow a whole rail title (≈ 30 pt type + its row) so a
+    /// rising title fades out instead of standing half-sliced.
+    static let scrolledBand: CGFloat = 76
+    @State private var scrolled = false
 
     func body(content: Content) -> some View {
         if on {
+            let fade = scrolled ? Self.scrolledBand : Self.band
             content
                 .contentMargins(.top, Self.band, for: .scrollContent)
+                .modifier(TVScrolledProbe(scrolled: $scrolled))
                 .mask {
                     VStack(spacing: 0) {
-                        LinearGradient(colors: [.clear, .black],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: Self.band)
+                        LinearGradient(stops: [
+                            .init(color: .clear, location: 0),
+                            .init(color: .black.opacity(0.35), location: 0.55),
+                            .init(color: .black, location: 1),
+                        ], startPoint: .top, endPoint: .bottom)
+                            .frame(height: fade)
                         Color.black
                     }
+                    .animation(.easeOut(duration: 0.2), value: scrolled)
                 }
+        } else {
+            content
+        }
+    }
+}
+
+/// Reports whether the scroll view has left its rest offset
+/// (tvOS 18+: onScrollGeometryChange). On tvOS 17 it reports
+/// nothing and the fade stays at its rest band.
+private struct TVScrolledProbe: ViewModifier {
+    @Binding var scrolled: Bool
+
+    func body(content: Content) -> some View {
+        if #available(tvOS 18.0, *) {
+            content.onScrollGeometryChange(for: Bool.self) { geo in
+                geo.contentOffset.y + geo.contentInsets.top > 6
+            } action: { _, now in
+                if now != scrolled { scrolled = now }
+            }
         } else {
             content
         }
