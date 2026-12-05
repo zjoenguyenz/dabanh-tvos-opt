@@ -86,6 +86,13 @@ final class DaBanhShots: XCTestCase {
         press(.select, wait: 5)
         shot("match-select")
         attachText("tree-match-select.txt", app.debugDescription)
+        // Play the focused source row and watch (playback study).
+        press(.select, wait: 15)
+        shot("play-15s")
+        pause(20)
+        shot("play-35s")
+        pause(25)
+        shot("play-60s")
         // One Menu at a time; re-activate if a press left the app.
         for _ in 0..<3 {
             press(.menu, wait: 3)
