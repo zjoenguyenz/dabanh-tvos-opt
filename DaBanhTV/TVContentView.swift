@@ -1398,6 +1398,9 @@ struct TVContentView: View {
                     .padding(.top, theme.id.isMU ? 0 : 2)
                     .padding(.bottom, 10)
                 }
+                // claude/opt-utv: design theme — rows dissolve at the top edge
+                // instead of being sliced by the scroll clip (owner 2026-12-05).
+                .tvDesignTopFade(theme.id.isDesign)
             }
         }
     }
@@ -1472,6 +1475,9 @@ struct TVContentView: View {
                 .padding(.top, 2)
                 .padding(.bottom, 10)
             }
+            // claude/opt-utv: design theme — rows dissolve at the top edge
+            // instead of being sliced by the scroll clip (owner 2026-12-05).
+            .tvDesignTopFade(theme.id.isDesign)
         }
     }
 
@@ -1635,6 +1641,9 @@ struct TVContentView: View {
                     .padding(.top, 2)
                     .padding(.bottom, 10)
                 }
+                // claude/opt-utv: design theme — rows dissolve at the top edge
+                // instead of being sliced by the scroll clip (owner 2026-12-05).
+                .tvDesignTopFade(theme.id.isDesign)
             }
         }
     }
@@ -2341,5 +2350,42 @@ private struct TVWallpaperView: View {
             fadingImage = nil
             fadeIn = false
         }
+    }
+}
+
+
+/// claude/opt-utv (owner-approved 2026-12-05, simulator capture of
+/// 1.7.10): under the Manchester United design theme the board's
+/// scroll views cut a rising rail title with a hard horizontal
+/// edge at the viewport top ("Trực tiếp" sliced in half). The
+/// content now starts `band` below the viewport top (contentMargins,
+/// so the rest layout keeps its spacing) and a mask dissolves
+/// anything that scrolls into that band. Paint + margin only; other
+/// themes untouched.
+private struct TVDesignTopFade: ViewModifier {
+    let on: Bool
+    static let band: CGFloat = 20
+
+    func body(content: Content) -> some View {
+        if on {
+            content
+                .contentMargins(.top, Self.band, for: .scrollContent)
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: Self.band)
+                        Color.black
+                    }
+                }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func tvDesignTopFade(_ on: Bool) -> some View {
+        modifier(TVDesignTopFade(on: on))
     }
 }
