@@ -75,19 +75,24 @@ final class DaBanhShots: XCTestCase {
         pause(2)
         shot("home-deep")
 
-        // Back to the first rail and open a fixture.
-        press(.up, 2, wait: 1.0)
+        // Open the focused fixture card (focus is on a card here).
         press(.select, wait: 6)
         shot("match-open")
         attachText("tree-match.txt", app.debugDescription)
         press(.down, wait: 1.5)
         shot("match-down1")
+        press(.down, wait: 1.5)
+        shot("match-down2")
         press(.select, wait: 5)
         shot("match-select")
-        press(.menu, wait: 3)
-        shot("after-menu1")
-        press(.menu, wait: 3)
-        shot("after-menu2")
+        attachText("tree-match-select.txt", app.debugDescription)
+        // One Menu at a time; re-activate if a press left the app.
+        for _ in 0..<3 {
+            press(.menu, wait: 3)
+            if app.state != .runningForeground { app.activate(); pause(4) }
+            if focusedLabel().contains("Trực tiếp") || focusedLabel().contains("Làm mới") { break }
+        }
+        shot("back-home")
 
         // Tabs
         if focus(containing: "Sắp diễn ra") {
