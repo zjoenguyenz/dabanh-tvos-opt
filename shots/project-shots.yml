@@ -1,0 +1,31 @@
+# Screenshot-tour project spec (test-only). The shots workflow copies
+# this file to the repo root and runs `xcodegen generate --spec
+# project-shots.yml`. It INCLUDES the real project.yml unchanged and
+# only ADDS a tvOS UI-test target + scheme; the IPA workflow never
+# reads it, so the shipped app and its build are untouched.
+include:
+  - project.yml
+targets:
+  DaBanhShots:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources:
+      - shots/DaBanhShots
+    dependencies:
+      - target: DaBanhTV
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.luun.nguyen.dabanhtv.shots
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TEST_TARGET_NAME: DaBanhTV
+schemes:
+  DaBanhShots:
+    build:
+      targets:
+        DaBanhTV: all
+        DaBanhShots: [test]
+    test:
+      config: Debug
+      targets:
+        - DaBanhShots
